@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CESIM Strategy Lab · App Educativa Interactiva</title>
+<style>
+:root{
+  --azul:#0f4c81; --azul2:#1465a8; --verde:#1e8e5a; --ambar:#c77700; --rojo:#c0392b;
+  --fondo:#f2f6fa; --tarjeta:#ffffff; --texto:#1d2733; --gris:#5b6b7c; --borde:#dbe4ee;
+  --radio:14px; --sombra:0 4px 14px rgba(15,76,129,.10);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--fondo); color:var(--texto); line-height:1.55}
+header{position:sticky; top:0; z-index:50; background:linear-gradient(120deg,var(--azul),var(--azul2)); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; box-shadow:var(--sombra)}
+header h1{font-size:1.25rem}
+header .sub{font-size:.8rem; opacity:.9}
+.modos{display:flex; gap:6px; background:rgba(255,255,255,.15); padding:5px; border-radius:999px}
+.modos button{border:none; border-radius:999px; padding:7px 14px; cursor:pointer; font-weight:600; background:transparent; color:#fff}
+.modos button.activo{background:#fff; color:var(--azul)}
+nav{background:#fff; border-bottom:1px solid var(--borde); display:flex; overflow-x:auto; padding:8px 12px; gap:6px; position:sticky; top:0; z-index:40}
+nav button{border:1px solid var(--borde); background:#fff; border-radius:999px; padding:8px 14px; cursor:pointer; white-space:nowrap; font-weight:600; color:var(--gris)}
+nav button.activo{background:var(--azul); color:#fff; border-color:var(--azul)}
+main{max-width:1080px; margin:0 auto; padding:22px 16px 60px}
+section{display:none}
+section.visible{display:block; animation:aparece .35s ease}
+@keyframes aparece{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+h2{color:var(--azul); margin-bottom:6px}
+h3{margin:14px 0 6px; color:var(--azul2)}
+p{margin:6px 0}
+.tarjeta{background:var(--tarjeta); border:1px solid var(--borde); border-radius:var(--radio); padding:18px; margin:14px 0; box-shadow:var(--sombra)}
+.grid{display:grid; gap:14px}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.btn{display:inline-block; border:none; background:var(--azul); color:#fff; padding:10px 18px; border-radius:10px; cursor:pointer; font-weight:600; font-size:.92rem}
+.btn:hover{background:var(--azul2)}
+.btn.sec{background:#fff; color:var(--azul); border:1px solid var(--azul)}
+.btn.mini{padding:6px 12px; font-size:.8rem}
+.badge{display:inline-block; font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:999px; background:#e8f0f8; color:var(--azul)}
+.t-verde,.t-ambar,.t-rojo{display:inline-block; font-size:.75rem; font-weight:700; padding:3px 10px; border-radius:999px; color:#fff}
+.t-verde{background:var(--verde)} .t-ambar{background:var(--ambar)} .t-rojo{background:var(--rojo)}
+body.mode-exp .solo-ana{display:none}
+body.mode-ana .solo-exp{display:none}
+.aviso{border-left:5px solid var(--ambar); background:#fff8ec; padding:10px 14px; border-radius:8px; margin:10px 0}
+.peligro{border-left:5px solid var(--rojo); background:#fdeeec; padding:10px 14px; border-radius:8px; margin:10px 0}
+.exito{border-left:5px solid var(--verde); background:#edf7f1; padding:10px 14px; border-radius:8px; margin:10px 0}
+.critico{border-left:5px solid var(--azul); background:#eef4fb; padding:10px 14px; border-radius:8px; margin:10px 0}
+details{margin:8px 0; border:1px solid var(--borde); border-radius:10px; padding:8px 12px; background:#fbfdff}
+summary{cursor:pointer; font-weight:600; color:var(--azul)}
+table{width:100%; border-collapse:collapse; margin:10px 0; font-size:.9rem}
+th,td{border:1px solid var(--borde); padding:8px; text-align:left; vertical-align:top}
+th{background:#e8f0f8}
+input[type=range]{width:100%}
+input[type=text],textarea,select{width:100%; border:1px solid var(--borde); border-radius:10px; padding:10px; font:inherit; background:#fff}
+.progreso{background:#e3ecf5; border-radius:999px; height:12px; overflow:hidden; margin:8px 0}
+.progreso > div{background:linear-gradient(90deg,var(--verde),#37b077); height:100%; width:0%; transition:width .4s}
+.opcion{display:block; width:100%; text-align:left; margin:6px 0; padding:12px 14px; border:1px solid var(--borde); border-radius:10px; background:#fff; cursor:pointer; font:inherit}
+.opcion:hover{border-color:var(--azul)}
+.opcion.correcta{background:#edf7f1; border-color:var(--verde)}
+.opcion.incorrecta{background:#fdeeec; border-color:var(--rojo)}
+.num{font-size:1.5rem; font-weight:800; color:var(--azul)}
+.etiq{font-size:.75rem; color:var(--gris); font-weight:700; text-transform:uppercase; letter-spacing:.4px}
+.area-btn{margin:4px}
+.area-btn.activo{background:var(--azul); color:#fff}
+footer{background:var(--azul); color:#fff; text-align:center; padding:18px; font-size:.82rem}
+.check-item{display:flex; gap:10px; align-items:flex-start; padding:8px 4px; border-bottom:1px dashed var(--borde)}
+.check-item input{margin-top:4px; transform:scale(1.2)}
+@media print{nav,header .modos{display:none}}
+</style>
+</head>
+<body class="mode-exp">
+
+<header>
+  <div>
+    <h1>🎓 CESIM Strategy Lab</h1>
+    <div class="sub">Aprende · Decide · Analiza · Crea valor</div>
+  </div>
+  <div class="modos" role="group" aria-label="Modo de aprendizaje">
+    <button id="btnExp" onclick="setMode('exp')">🟢 Explorador</button>
+    <button id="btnAna" onclick="setMode('ana')">🔵 Analista</button>
+  </div>
+</header>
+
+<nav id="nav">
+  <button class="activo" data-tab="inicio">🏠 Inicio</button>
+  <button data-tab="aprender">📚 Aprender</button>
+  <button data-tab="simulador">🧪 Simulador</button>
+  <button data-tab="inter">🔗 Interrelaciones</button>
+  <button data-tab="kpis">📊 Indicadores</button>
+  <button data-tab="glosario">📖 Glosario</button>
+  <button data-tab="quiz">🏆 Reto</button>
+  <button data-tab="check">✅ Checklist</button>
+  <button data-tab="bitacora">📝 Bitácora</button>
+</nav>
+
+<main>
+
+<!-- ============ INICIO ============ -->
+<section id="inicio" class="visible">
+  <div class="tarjeta">
+    <h2>Bienvenido/a a tu laboratorio de decisiones 🚀</h2>
+    <p>Vas a dirigir una empresa multinacional de telecomunicaciones en <strong>CESIM Global Challenge</strong>. Esta app te acompaña para que entiendas el juego, pienses con criterio y decidas con estrategia.</p>
+    <p class="solo-exp">🟢 <strong>Modo Explorador:</strong> lenguaje sencillo, analogías y alertas claras. Ideal si no vienes de finanzas.</p>
+    <p class="solo-ana">🔵 <strong>Modo Analista:</strong> fórmulas, valuación DCF, WACC, múltiplos y análisis técnico. Ideal si vienes de finanzas.</p>
+    <div class="grid grid2" style="margin-top:14px">
+      <div class="tarjeta" style="margin:0">
+        <h3>🟢 Soy no financiero/a</h3>
+        <p>Marketing, ingeniería, derecho, diseño… Aprende con analogías y sin miedo a los números.</p>
+        <button class="btn" onclick="setMode('exp'); showTab('aprender')">Entrar como Explorador</button>
+      </div>
+      <div class="tarjeta" style="margin:0">
+        <h3>🔵 Soy financiero/a</h3>
+        <p>Contabilidad, finanzas, economía… Profundiza en DCF, ROCE, apalancamiento y riesgo.</p>
+        <button class="btn" onclick="setMode('ana'); showTab('aprender')">Entrar como Analista</button>
+      </div>
+    </div>
+  </div>
+  <div class="tarjeta">
+    <h3>📈 Tu progreso</h3>
+    <div class="etiq">Lecciones completadas</div>
+    <div class="progreso"><div id="barraProgreso"></div></div>
+    <p id="txtProgreso"></p>
+  </div>
+  <div class="tarjeta">
+    <h3>🧭 Las 10 reglas de oro</h3>
+    <ol style="padding-left:20px">
+      <li>No maximices una variable: <strong>optimiza el sistema</strong>.</li>
+      <li>Ventas ≠ beneficio. Beneficio ≠ flujo de caja.</li>
+      <li>La <strong>consistencia</strong> vale más que un golpe de suerte.</li>
+      <li>Producir barato no sirve si entregar es caro.</li>
+      <li>La publicidad debe caber en el margen (10–30%).</li>
+      <li>Tecnologías nuevas en EE.UU.; maduras en Asia.</li>
+      <li>Europa no produce: importa al menor costo total.</li>
+      <li>Evita el préstamo automático a corto plazo.</li>
+      <li>El precio de transferencia solo afecta vía impuestos.</li>
+      <li>El precio de la acción mira al <strong>futuro</strong>.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ APRENDER ============ -->
+<section id="aprender">
+  <h2>📚 Ruta de aprendizaje guiado</h2>
+  <p>Avanza módulo por módulo. Al terminar cada uno, márcalo como completado.</p>
+  <div id="listaLecciones"></div>
+</section>
+
+<!-- ============ SIMULADOR ============ -->
+<section id="simulador">
+  <h2>🧪 Laboratorio What-If</h2>
+  <p>Mueve las palancas y observa las consecuencias <em>antes</em> de decidir en CESIM. (Modelo educativo simplificado.)</p>
+  <div class="tarjeta">
+    <div class="grid grid3">
+      <div>
+        <div class="etiq">Precio de venta: <span id="vPrecio"></span></div>
+        <input type="range" id="simPrecio" min="60" max="220" step="5" value="140">
+      </div>
+      <div>
+        <div class="etiq">Publicidad por unidad: <span id="vAd"></span></div>
+        <input type="range" id="simAd" min="0" max="60" step="1" value="15">
+      </div>
+      <div>
+        <div class="etiq">Producción (unid.): <span id="vProd"></span></div>
+        <input type="range" id="simProd" min="0" max="1400" step="50" value="900">
+      </div>
+    </div>
+    <p style="font-size:.82rem;color:var(--gris)">Supuestos: capacidad 1 200 u · costo variable $90/u · costos fijos $15 000 · competencia promedio.</p>
+  </div>
+  <div class="grid grid3" id="simResultados"></div>
+  <div class="tarjeta"><h3>🚨 Alertas inteligentes</h3><div id="simAlertas"></div></div>
+  <div class="tarjeta critico">
+    <h3>🧠 Preguntas de pensamiento crítico</h3>
+    <ul style="padding-left:20px">
+      <li>¿Qué supuesto estás haciendo sobre la demanda y sobre tus competidores?</li>
+      <li>¿El volumen extra compensa la pérdida de margen (o viceversa)?</li>
+      <li>¿Qué pasa con tu flujo de caja si la demanda es 10% menor a la estimada?</li>
+      <li>¿Esta decisión es coherente con tu estrategia de largo plazo?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ INTERRELACIONES ============ -->
+<section id="inter">
+  <h2>🔗 Mapa de interrelaciones</h2>
+  <p>En CESIM no existen decisiones aisladas. Toca un área y descubre sus efectos.</p>
+  <div id="interBotones"></div>
+  <div class="tarjeta" id="interPanel"></div>
+</section>
+
+<!-- ============ KPIs ============ -->
+<section id="kpis">
+  <h2>📊 Indicadores clave (KPIs)</h2>
+  <p class="solo-exp">🟢 Te mostramos cada indicador en lenguaje simple. Activa “Ver versión técnica” si quieres profundizar.</p>
+  <p class="solo-ana">🔵 Indicadores con definición técnica y fórmula. Puedes ver la versión simple como repaso.</p>
+  <div class="grid grid2" id="kpiGrid"></div>
+</section>
+
+<!-- ============ GLOSARIO ============ -->
+<section id="glosario">
+  <h2>📖 Glosario inteligente</h2>
+  <p>Busca cualquier término. Cada tarjeta se adapta a tu modo (<span class="solo-exp">estás viendo explicaciones simples</span><span class="solo-ana">estás viendo explicaciones técnicas</span>).</p>
+  <div class="tarjeta">
+    <input type="text" id="gBuscar" placeholder="🔍 Buscar término… (ej. EBITDA, arancel, TSR)" oninput="renderGlosario()">
+    <div style="margin-top:8px"><select id="gCat" onchange="renderGlosario()"></select></div>
+  </div>
+  <div class="grid grid2" id="glosarioGrid"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <h2>🏆 Reto de conocimiento</h2>
+  <p>Responde y recibe retroalimentación inmediata. El error también enseña.</p>
+  <div class="tarjeta" id="quizCaja"></div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="check">
+  <h2>✅ Checklist antes de enviar decisiones</h2>
+  <div class="progreso"><div id="barraCheck"></div></div>
+  <p id="txtCheck" style="font-size:.85rem;color:var(--gris)"></p>
+  <div class="tarjeta" id="listaCheck"></div>
+</section>
+
+<!-- ============ BITÁCORA ============ -->
+<section id="bitacora">
+  <h2>📝 Bitácora de reflexión</h2>
+  <p>El aprendizaje ocurre cuando reflexionas. Registra cada ronda (se guarda en este navegador).</p>
+  <div class="tarjeta">
+    <div class="grid grid2">
+      <div><div class="etiq">Ronda</div><input type="text" id="bRonda" placeholder="Ej. Ronda 3"></div>
+      <div><div class="etiq">Prioridad próxima ronda</div><input type="text" id="bPrioridad" placeholder="Ej. evitar préstamo corto"></div>
+    </div>
+    <div class="etiq" style="margin-top:8px">¿Qué funcionó y por qué?</div>
+    <textarea id="bBien" rows="2"></textarea>
+    <div class="etiq" style="margin-top:8px">¿Qué falló y por qué?</div>
+    <textarea id="bMal" rows="2"></textarea>
+    <div class="etiq" style="margin-top:8px">Aprendizaje clave</div>
+    <textarea id="bAprende" rows="2"></textarea>
+    <p style="margin-top:10px">
+      <button class="btn" onclick="guardarBitacora()">💾 Guardar reflexión</button>
+      <button class="btn sec" onclick="exportarBitacora()">⬇️ Exportar (.txt)</button>
+      <button class="btn sec" onclick="borrarBitacora()">🗑️ Borrar todo</button>
+    </p>
+  </div>
+  <div id="listaBitacora"></div>
+</section>
+
+</main>
+
+<footer>
+  CESIM Strategy Lab · App educativa basada en: Guía de Análisis de Resultados GC (ES) · Análisis Integral del Software Cesim · Valuation Principles GC (EN).<br>
+  Herramienta de aprendizaje: no reemplaza el simulador oficial CESIM.
+</footer>
+
+<script>
+/* ================= UTILIDADES ================= */
+const $ = s => document.querySelector(s);
+const guardar = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const leer = (k,d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v===null||v===undefined?d:v; }catch(e){ return d; } };
+let modo = leer('csl_modo','exp');
+
+/* ================= MODO ================= */
+function setMode(m){
+  modo = m; guardar('csl_modo', m);
+  document.body.classList.toggle('mode-exp', m==='exp');
+  document.body.classList.toggle('mode-ana', m==='ana');
+  $('#btnExp').classList.toggle('activo', m==='exp');
+  $('#btnAna').classList.toggle('activo', m==='ana');
+  renderLecciones(); renderKPIs(); renderGlosario();
+}
+
+/* ================= NAVEGACIÓN ================= */
+function showTab(id){
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('visible'));
+  $('#'+id).classList.add('visible');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('activo', b.dataset.tab===id));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click', ()=>showTab(b.dataset.tab)));
+
+/* ================= LECCIONES ================= */
+const lecciones = [
+ {id:'l1', icon:'🎮', t:'¿Qué es CESIM y cómo se gana?',
+  s:'Diriges una empresa global de telecomunicaciones que compite contra otros equipos. Se gana creando el mayor valor para los accionistas: eso mide el <strong>TSR</strong> (subida de la acción + dividendos). Piensa en el TSR como la “nota final” que te pone el dueño de la empresa.',
+  f:'TSR anualizado = ([Precio actual + dividendos acumulados (+interés)] / Precio inicial)^(1/rondas). El precio de la acción = Capitalización / Nº acciones; Capitalización = EV − deuda + efectivo excedente; EV = promedio ponderado de DCF (dominante) y múltiplos.',
+  k:['El TSR combina precio de acción y dividendos.','El precio de acción mira el futuro, no solo el pasado.','La consistencia pesa más que una ronda espectacular.'],
+  q:'Si ganas la última ronda pero fuiste inconsistente antes, ¿ganarías el juego? ¿Por qué?'},
+ {id:'l2', icon:'🌍', t:'Los tres mercados',
+  s:'<strong>EE.UU.</strong> es tu casa: ahí empiezan tus fábricas. <strong>Asia</strong> puede tener fábricas propias y es más barata para tecnologías ya dominadas. <strong>Europa</strong> solo vende: no puede producir, así que importas desde EE.UU. o Asia.',
+  f:'Europa se sirve vía importación (transporte + aranceles). Las tasas de impuesto varían por área y las pérdidas tributarias acumuladas eximen impuestos hasta compensarlas. El precio de transferencia (1.0–2.0) mueve utilidades entre áreas: su efecto global es solo fiscal, pues se elimina en consolidación.',
+  k:['Tecnologías nuevas → producir en EE.UU.','Tecnologías maduras → Asia es más barata.','Europa: servir desde donde el costo total entregado sea menor.'],
+  q:'¿Por qué producir una tecnología nueva en Asia suele ser un error?'},
+ {id:'l3', icon:'🏭', t:'Producción y capacidad',
+  s:'Tus fábricas tienen una capacidad. Si las usas poco, cada producto sale caro (pagas fábricas medio vacías). Si las exprimes demasiado, puedes no alcanzar la demanda. La meta saludable ronda el <strong>80% de utilización</strong>.',
+  f:'Capacidad empleada óptima ~80% desde la óptica de costos variables. Baja utilización eleva costos variables y fija costos innecesarios. La inversión en plantas tarda 2 períodos en operar y se paga el período siguiente. La fabricación contratada no genera aprendizaje y su máximo depende del uso histórico.',
+  k:['Curva de aprendizaje: producir más → costo y defectos bajan.','Fabricación contratada = parche caro sin aprendizaje.','El inventario es capital dormido.'],
+  q:'¿Qué le pasa a tu costo unitario si operas al 50% de capacidad?'},
+ {id:'l4', icon:'📣', t:'Marketing: precio, publicidad y características',
+  s:'El <strong>precio</strong> debe cubrir costos y ser competitivo. La <strong>publicidad</strong> funciona si el producto deja margen: la regla es invertir entre el 10% y el 30% de tu margen de contribución. Las <strong>características</strong> extra gustan distinto en cada mercado.',
+  f:'Presupuesto de marketing = margen de contribución × elasticidad (0.1–0.3). Los costos de publicidad se registran en el período, aunque su efecto en imagen sea de largo plazo. Las características requieren competencia tecnológica (I+D propia o licencia) y su costo = Nº características × costo por característica.',
+  k:['Sin margen, la publicidad te destruye.','Lanzamientos tecnológicos exigen marketing de lanzamiento.','Cada mercado valora características distintas.'],
+  q:'Margen de contribución $80 y elasticidad 0.2 → ¿cuánto invertirías en publicidad por unidad?'},
+ {id:'l5', icon:'🔬', t:'I+D: desarrollar o comprar',
+  s:'Puedes <strong>desarrollar</strong> tu tecnología (tarda un período, pero construye capacidad) o <strong>comprar licencias</strong> (disponible ya, pago único). Reaccionar tarde obliga a gastar muchísimo de golpe: mejor invertir constante.',
+  f:'I+D propia: resultado con 1 período de retraso; todos los costos se registran inmediatamente en el P&G (causa fluctuaciones que se nivelan en 5–12 rondas). El líder tecnológico invierte más que el seguidor; una inversión única reactiva es menos efectiva que una estrategia de largo plazo.',
+  k:['Licencia = velocidad; I+D propia = capacidad futura.','La reacción tardía es la inversión más cara.','Los gastos de I+D golpean el EBIT del período.'],
+  q:'¿En qué situación conviene comprar una licencia en lugar de desarrollar?'},
+ {id:'l6', icon:'🚚', t:'Logística y costo total entregado',
+  s:'No basta producir barato: importa cuánto cuesta <strong>entregar</strong>. Suma producción + transporte + aranceles y compara orígenes. Europa, al no producir, vive de esta comparación.',
+  f:'Costo entregado = costo de fabricación + transporte + aranceles. No hay costos logísticos locales. La ubicación de producción depende de la demanda futura de nuevas tecnologías. El precio de transferencia distorsiona P&L locales: un “alto beneficio” en EE.UU. puede ser solo un precio de transferencia alto.',
+  k:['Compara costo TOTAL, no solo costo de fábrica.','Cerca del mercado = menos transporte.','Transfer pricing: efecto real = impuestos.'],
+  q:'Asia: 50+12+8 = $70 vs EE.UU.: 70+5 = $75 → ¿desde dónde sirves Europa?'},
+ {id:'l7', icon:'💰', t:'Finanzas: el oxígeno del negocio',
+  s:'Si no planificas tu dinero, el sistema toma por ti un <strong>préstamo de emergencia</strong> carísimo. Planifica préstamos a largo plazo, vigila tu efectivo y reparte dividendos solo si es sostenible.',
+  f:'Evita préstamos a corto plazo (incluyen gastos urgentes). Gestiona deuda/patrimonio: el apalancamiento puede subir el precio de la acción. La recompra de acciones exige ganancias acumuladas suficientes. Conviene centralizar deuda en EE.UU. y mover fondos entre áreas para no tener exceso de efectivo en una y deuda en otra.',
+  k:['Flujo de caja ≠ beneficio.','El préstamo automático es señal de mala planificación.','Exceso de efectivo rinde menos que el costo de capital.'],
+  q:'EBITDA alto pero flujo de caja negativo: da al menos tres causas posibles.'},
+ {id:'l8', icon:'🧮', t:'Valuación: ¿cuánto vale tu empresa?',
+  s:'El mercado no paga por lo que hiciste ayer solamente: paga por lo que <strong>espera que ganes mañana</strong>. Por eso una empresa estable y que invierte en su futuro vale más.',
+  f:'EV por área = DCF (FCFF proyectado con promedios históricos ponderados, ajustado por inversión en I+D/marketing, con valor terminal, descontado a WACC) ponderado con múltiplos (EV/SALES, EV/EBITDA, EV/EBIT, EV/NOPLAT, ajustados por transfer pricing). WACC incorpora riesgo país, crediticio y específico: flujos volátiles → mayor WACC → menor valor.',
+  k:['La estabilidad reduce el riesgo y sube la valoración.','Invertir en I+D y marketing mejora la proyección de flujos.','Cada área se valora por separado; el EV global es la suma.'],
+  q:'Dos equipos con el mismo EBITDA promedio, uno estable y otro volátil: ¿cuál vale más y por qué?'},
+ {id:'l9', icon:'🏆', t:'Estrategia: volumen vs nicho y consistencia',
+  s:'Puedes competir por <strong>volumen</strong> (mucho, barato, eficiente) o por <strong>nicho</strong> (menos, premium, diferenciado). Ambas ganan si se ejecutan bien. Lo que pierde es no tener estrategia y reaccionar cada ronda.',
+  f:'Generalmente, el equipo con mayor EBIT en relación al capital empleado (ROCE) obtiene los mejores resultados, siempre que no comprometa los flujos futuros de efectivo. La estrategia define precios, capacidad, I+D y marketing de forma coherente.',
+  k:['Declara tu estrategia y respétala.','ROCE alto + flujos protegidos = fórmula ganadora.','Anticipa a tus competidores.'],
+  q:'¿Qué estrategia adoptará tu equipo y a qué renunciarán deliberadamente?'}
+];
+
+function renderLecciones(){
+  const done = leer('csl_done', []);
+  $('#listaLecciones').innerHTML = lecciones.map(l=>{
+    const ok = done.includes(l.id);
+    const prim = modo==='exp' ? l.s : l.f;
+    const sec  = modo==='exp' ? l.f : l.s;
+    const secT = modo==='exp' ? 'Ver versión técnica 🔵' : 'Ver versión simple 🟢';
+    return '<div class="tarjeta">'+
+      '<h3>'+l.icon+' '+l.t+' '+(ok?'<span class="t-verde">Completada ✔</span>':'')+'</h3>'+
+      '<p>'+prim+'</p>'+
+      '<details><summary>'+secT+'</summary><p>'+sec+'</p></details>'+
+      '<h3>💡 Ideas clave</h3><ul style="padding-left:20px">'+l.k.map(k=>'<li>'+k+'</li>').join('')+'</ul>'+
+      '<div class="critico">🧠 <strong>Piensa:</strong> '+l.q+'</div>'+
+      '<button class="btn mini" onclick="toggleLeccion(\''+l.id+'\')">'+(ok?'Marcar como pendiente':'✅ Marcar como completada')+'</button>'+
+      '</div>';
+  }).join('');
+  actualizarProgreso();
+}
+function toggleLeccion(id){
+  let done = leer('csl_done', []);
+  done = done.includes(id) ? done.filter(x=>x!==id) : done.concat(id);
+  guardar('csl_done', done); renderLecciones();
+}
+function actualizarProgreso(){
+  const done = leer('csl_done', []).length;
+  const pct = Math.round(done/lecciones.length*100);
+  $('#barraProgreso').style.width = pct+'%';
+  $('#txtProgreso').textContent = 'Has completado '+done+' de '+lecciones.length+' módulos ('+pct+'%).';
+}
+
+/* ================= SIMULADOR ================= */
+function nivel(v, reglas){ // reglas: [verdeMin,verdeMax,ambarMin,ambarMax]
+  const [v1,v2,a1,a2] = reglas;
+  if(v>=v1 && v<=v2) return 'verde';
+  if(v>=a1 && v<=a2) return 'ambar';
+  return 'rojo';
+}
+function badge(n){ return '<span class="t-'+n+'">'+(n==='verde'?'OK':n==='ambar'?'Atención':'Riesgo')+'</span>'; }
+function calcularSim(){
+  const p = +$('#simPrecio').value, a = +$('#simAd').value, pr = +$('#simProd').value;
+  $('#vPrecio').textContent = '$'+p; $('#vAd').textContent = '$'+a; $('#vProd').textContent = pr;
+  const CAP=1200, CV=90, CF=15000;
+  const demanda = Math.max(0, Math.min(1600, 900 + (140-p)*5 + a*10));
+  const ventas = Math.min(demanda, pr);
+  const perdidas = Math.max(0, demanda-pr);
+  const inv = Math.max(0, pr-demanda);
+  const margen = p-CV;
+  const ebitda = ventas*margen - a*ventas - CF;
+  const util = pr/CAP*100;
+  const recMin = Math.round(margen*0.1), recMax = Math.round(margen*0.3);
+  const nMarg = margen<=0?'rojo':(margen<20?'ambar':'verde');
+  const nAd = (a>=recMin&&a<=recMax)?'verde':(a>recMax&&a<=margen*0.45?'ambar':(a>margen*0.45?'rojo':'ambar'));
+  const nUtil = nivel(util,[70,95,50,100]);
+  const nInv = inv<=pr*0.05?'verde':(inv<=pr*0.15?'ambar':'rojo');
+  const nPerd = perdidas===0?'verde':(perdidas<demanda*0.1?'ambar':'rojo');
+  const nEbit = ebitda>0?'verde':(ebitda>-10000?'ambar':'rojo');
+  $('#simResultados').innerHTML =
+    '<div class="tarjeta" style="margin:0"><div class="etiq">Demanda estimada</div><div class="num">'+Math.round(demanda)+'</div>'+badge(nPerd)+' <small>ventas perdidas: '+Math.round(perdidas)+'</small></div>'+
+    '<div class="tarjeta" style="margin:0"><div class="etiq">Margen unitario</div><div class="num">$'+margen+'</div>'+badge(nMarg)+'</div>'+
+    '<div class="tarjeta" style="margin:0"><div class="etiq">Utilización capacidad</div><div class="num">'+Math.round(util)+'%</div>'+badge(nUtil)+'</div>'+
+    '<div class="tarjeta" style="margin:0"><div class="etiq">Inventario sobrante</div><div class="num">'+Math.round(inv)+'</div>'+badge(nInv)+'</div>'+
+    '<div class="tarjeta" style="margin:0"><div class="etiq">EBITDA aprox.</div><div class="num">$'+Math.round(ebitda).toLocaleString('es')+'</div>'+badge(nEbit)+'</div>'+
+    '<div class="tarjeta" style="margin:0"><div class="etiq">Publicidad recomendada</div><div class="num">$'+recMin+'–$'+recMax+'</div>'+badge(nAd)+' <small>usas $'+a+'</small></div>';
+  const alertas = [];
+  if(margen<=0) alertas.push(['peligro','Precio por debajo del costo variable: cada venta te hace perder dinero.']);
+  if(a>recMax) alertas.push(['aviso','Publicidad sobre la regla 10–30% del margen: estás comprando demanda cara.']);
+  if(a<recMin && margen>0) alertas.push(['aviso','Publicidad por debajo del rango sugerido: podrías ceder demanda a competidores.']);
+  if(util<60) alertas.push(['aviso','Capacidad muy ociosa: costos fijos desperdiciados y costo unitario alto.']);
+  if(util>100) alertas.push(['peligro','Producción sobre capacidad: necesitarás fabricación contratada (cara y sin aprendizaje).']);
+  if(inv>pr*0.15) alertas.push(['peligro','Sobreproducción: capital inmovilizado en inventario y presión de flujo de caja.']);
+  if(perdidas>demanda*0.1) alertas.push(['peligro','Ventas perdidas relevantes: demanda insatisfecha que capturan competidores.']);
+  if(ebitda<0) alertas.push(['peligro','EBITDA negativo: revisa precio, costos o volumen antes de invertir.']);
+  if(alertas.length===0) alertas.push(['exito','Escenario coherente: margen sano, publicidad en rango, capacidad equilibrada y sin sobreproducción.']);
+  $('#simAlertas').innerHTML = alertas.map(x=>'<div class="'+x[0]+'">'+(x[0]==='exito'?'✅ ':x[0]==='peligro'?'⛔ ':'⚠️ ')+x[1]+'</div>').join('');
+}
+['simPrecio','simAd','simProd'].forEach(id=>$('#'+id).addEventListener('input', calcularSim));
+
+/* ================= INTERRELACIONES ================= */
+const areas = {
+ prod:{n:'🏭 Producción', af:['Marketing: la capacidad disponible limita lo que realmente puedes vender.','Finanzas: inversiones y costos de producción definen el flujo de caja.','Logística: el origen de producción determina transporte y aranceles.'], por:['Marketing: precio y publicidad definen la demanda a satisfacer.','I+D: las tecnologías disponibles definen qué producir.','Finanzas: el financiamiento limita nuevas plantas.'], tip:'Busca ~80% de utilización y produce cada tecnología donde sea más eficiente.'},
+ mkt:{n:'📣 Marketing', af:['Producción: más demanda exige más capacidad o fabricación contratada.','Finanzas: la publicidad consume caja; el margen define cuánto puedes invertir.','I+D: las características prometidas exigen competencia tecnológica.'], por:['I+D: sin tecnología no hay características ni lanzamientos.','Producción: sin capacidad, la demanda generada se pierde.','Competencia: sus precios obligan a ajustar los tuyos.'], tip:'Publicidad = margen de contribución × elasticidad (0.1–0.3).'},
+ id:{n:'🔬 I+D', af:['Marketing: habilita características y lanzamientos premium.','Producción: nuevas tecnologías inician caras (curva de aprendizaje).','Finanzas: el gasto golpea el EBIT del período y exige caja.'], por:['Finanzas: sin flujo, no hay inversión sostenible.','Estrategia: líder o seguidor define el presupuesto necesario.','Mercado: la evolución tecnológica marca el ritmo.'], tip:'Inversión constante > reacción tardía millonaria.'},
+ log:{n:'🚚 Logística', af:['Finanzas: transporte y aranceles afectan costos e impuestos.','Marketing: el costo entregado limita qué precios son rentables.','Producción: define dónde conviene fabricar.'], por:['Producción: la ubicación de fábricas condiciona rutas.','Impuestos: el precio de transferencia mueve utilidades entre áreas.','Demanda futura: cambia el origen óptimo.'], tip:'Optimiza costo total entregado, no solo el costo de fábrica.'},
+ fin:{n:'💰 Finanzas', af:['Todas: sin caja, ninguna decisión se sostiene.','Producción: el financiamiento habilita o frena nuevas plantas.','Valoración: deuda y estabilidad afectan WACC y precio de acción.'], por:['Operación: el EBITDA y el capital de trabajo generan (o consumen) caja.','Inversiones: I+D y plantas consumen efectivo.','Dividendos y recompras: dependen de ganancias acumuladas.'], tip:'Planifica el préstamo largo antes de invertir: el corto automático destruye valor.'}
+};
+let areaSel = 'prod';
+function renderInter(){
+  $('#interBotones').innerHTML = Object.keys(areas).map(k=>'<button class="btn sec area-btn '+ (k===areaSel?'activo':'') +'" onclick="selArea(\''+k+'\')">'+areas[k].n+'</button>').join('');
+  const a = areas[areaSel];
+  $('#interPanel').innerHTML = '<h3>'+a.n+' · efecto dominó</h3>'+
+   '<h3>➡️ Afecta a</h3><ul style="padding-left:20px">'+a.af.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+   '<h3>⬅️ Es afectada por</h3><ul style="padding-left:20px">'+a.por.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+   '<div class="critico">💡 '+a.tip+'</div>';
+}
+function selArea(k){ areaSel=k; renderInter(); }
+
+/* ================= KPIs ================= */
+const kpis = [
+ {n:'TSR', s:'La nota final del accionista: cuánto ganó por subida de la acción más dividendos.', f:'([Precio actual + dividendos acumulados]/Precio inicial)^(1/rondas). Criterio principal de victoria.', fo:'TSR = f(ganancia de capital, dividendos)', v:'Creciente y positivo', a:'Estancado', r:'Negativo o volátil'},
+ {n:'EBITDA', s:'Lo que gana el negocio antes de contar el desgaste de máquinas y edificios.', f:'Beneficio operativo antes de depreciación. Puede inflarse por sobreinversión: analizar junto a EBIT.', fo:'EBITDA = Ingresos − costos operativos', v:'Creciente con EBIT sano', a:'Crece pero EBIT no', r:'Negativo'},
+ {n:'EBIT', s:'Tu ganancia operativa real, después del desgaste de los activos.', f:'EBITDA − depreciación. Alto EBIT relativo al capital empleado (ROCE) suele correlacionar con los mejores resultados.', fo:'EBIT = EBITDA − D&A', v:'Alto vs capital empleado', a:'Dependiente de golpes puntuales', r:'Negativo'},
+ {n:'Flujo de caja', s:'El oxígeno: dinero real que entra y sale de la cuenta.', f:'EBITDA − impuestos − intereses ± Δcapital de trabajo − Capex. El beneficio alto sin caja es una trampa.', fo:'FC operativo → FC antes de financiamiento', v:'Positivo y creciente', a:'Positivo bajo', r:'Negativo'},
+ {n:'Capacidad empleada', s:'Qué tan llenas están tus fábricas.', f:'Producción/capacidad. ~80% óptimo desde costos variables; baja utilización eleva costo unitario y fija costos innecesarios.', fo:'Utilización = Producción / Capacidad', v:'70–95%', a:'50–70%', r:'<50% o >100%'},
+ {n:'Cuota de mercado', s:'Tu porción del pastel frente a competidores.', f:'Ventas del equipo / ventas del mercado. Resultado de precio, tecnología, publicidad y capacidad.', fo:'Cuota = Ventas equipo / Ventas mercado', v:'Creciente y rentable', a:'Estable', r:'Cayendo'},
+ {n:'Deuda / Patrimonio', s:'Qué tan endeudado estás frente a lo que es tuyo.', f:'Estructura de capital: el apalancamiento aumenta retorno y riesgo. Centralizar deuda en EE.UU. suele convenir.', fo:'D/E = Deuda / Patrimonio', v:'<1.5', a:'1.5–2.5', r:'>2.5'},
+ {n:'ROCE', s:'Por cada dólar invertido en la empresa, ¿cuánto generas?', f:'EBIT / Capital empleado. Mide la calidad estratégica de la inversión.', fo:'ROCE = EBIT / Capital empleado', v:'Alto y estable', a:'Medio', r:'Bajo'},
+ {n:'Capitalización de mercado', s:'Cuánto vale tu empresa según el mercado.', f:'EV − deuda + efectivo excedente. Precio de acción = Capitalización / Nº acciones.', fo:'Cap = EV − D + efectivo excedente', v:'Creciente', a:'Estancada', r:'Cayendo'},
+ {n:'Inventario', s:'Productos guardados: dinero dormido en el almacén.', f:'Capital de trabajo inmovilizado; costo de financiamiento. Equilibrar riesgo de perder ventas vs costo de inventario.', fo:'Inv = Producción − Ventas (acum.)', v:'Bajo y rotando', a:'Creciendo', r:'Acumulado'}
+];
+function renderKPIs(){
+  $('#kpiGrid').innerHTML = kpis.map(k=>{
+    const prim = modo==='exp'?k.s:k.f;
+    const sec  = modo==='exp'?k.f:k.s;
+    return '<div class="tarjeta" style="margin:0"><h3>📊 '+k.n+'</h3><p>'+prim+'</p>'+
+      '<details><summary>'+(modo==='exp'?'Ver versión técnica 🔵':'Ver versión simple 🟢')+'</summary><p>'+sec+'</p><p class="solo-ana" style="font-size:.85rem"><code>'+k.fo+'</code></p></details>'+
+      '<table><tr><th>🟢</th><th>🟡</th><th>🔴</th></tr><tr><td>'+k.v+'</td><td>'+k.a+'</td><td>'+k.r+'</td></tr></table></div>';
+  }).join('');
+}
+
+/* ================= GLOSARIO ================= */
+const glos = [
+ {t:'TSR (Retorno Total del Accionista)',c:'Estrategia',s:'Lo que gana el accionista: subida de la acción + dividendos.',f:'([Precio actual + dividendos acumulados]/Precio inicial)^(1/rondas). Criterio principal.'},
+ {t:'Ganancia de capital',c:'Estrategia',s:'La acción subió de precio: el accionista gana.',f:'(Precio final / Precio inicial) − 1.'},
+ {t:'Dividendos',c:'Finanzas',s:'Dinero que la empresa reparte a sus accionistas.',f:'Flujo pagado al accionista; suma al TSR pero reduce caja disponible.'},
+ {t:'Precio de acción',c:'Valuación',s:'Cuánto vale una acción de tu empresa.',f:'Capitalización de mercado / Nº de acciones en circulación.'},
+ {t:'Capitalización de mercado',c:'Valuación',s:'El valor total de tu empresa según el mercado.',f:'Enterprise Value − valor de mercado de la deuda + efectivo excedente.'},
+ {t:'Valor empresa (EV)',c:'Valuación',s:'Cuánto vale el negocio en marcha.',f:'Promedio ponderado de DCF (dominante) y múltiplos; cada área se valora por separado.'},
+ {t:'DCF',c:'Valuación',s:'Traer al presente el dinero que ganarás en el futuro.',f:'Descuenta FCFF proyectados (promedios históricos ponderados + ajuste por inversión) a WACC; incluye valor terminal.'},
+ {t:'FCFF',c:'Valuación',s:'El dinero libre que genera el negocio cada año.',f:'EBITDA − D&A = EBIT ± ajuste inversión − impuestos − Capex − ΔNWC.'},
+ {t:'WACC',c:'Valuación',s:'La tasa mínima que te exigen inversionistas y bancos.',f:'Incorpora riesgo país, crediticio y específico; mayor riesgo → mayor WACC → menor valor.'},
+ {t:'Múltiplos',c:'Valuación',s:'Compararte con empresas parecidas.',f:'EV/SALES, EV/EBITDA, EV/EBIT, EV/NOPLAT; cifras ajustadas p. ej. por transfer pricing.'},
+ {t:'NOPLAT',c:'Valuación',s:'Beneficio operativo después de impuestos “normales”.',f:'Desempeño operativo sin efecto de la estructura de capital.'},
+ {t:'Valor terminal',c:'Valuación',s:'El valor de la empresa más allá de los años proyectados.',f:'Captura el valor de largo plazo en el DCF.'},
+ {t:'Riesgo país',c:'Valuación',s:'Algunos mercados son más riesgosos que otros.',f:'Aumenta la tasa exigida a los flujos de esa área.'},
+ {t:'Riesgo crediticio',c:'Valuación',s:'Si pareces capaz de no pagar, te cobran más por prestar.',f:'Mayor probabilidad de default → mayor costo de deuda.'},
+ {t:'Riesgo específico',c:'Valuación',s:'Qué tan “locos” suben y bajan tus resultados.',f:'Flujos volátiles → mayor prima exigida; flujos estables → mayor valoración.'},
+ {t:'Ronda',c:'Estrategia',s:'Cada turno del juego; equivale a un año.',f:'Ciclo decisiones → cómputo simultáneo → resultados → análisis.'},
+ {t:'Estrategia de volumen',c:'Estrategia',s:'Vender mucho a precio competitivo.',f:'Economías de escala + curva de aprendizaje; alta rotación, margen unitario bajo.'},
+ {t:'Estrategia de nicho',c:'Estrategia',s:'Vender menos, más caro y diferenciado.',f:'Liderazgo tecnológico, características, precios premium que cubren costos altos.'},
+ {t:'Cuota de mercado',c:'Estrategia',s:'Tu porción del pastel.',f:'Ventas del equipo / ventas totales del mercado.'},
+ {t:'Demanda',c:'Estrategia',s:'Cuánto quieren comprar los clientes.',f:'Función de precio, tecnología, características, publicidad y competencia; evolución visible en “Demanda”.'},
+ {t:'Elasticidad de publicidad',c:'Marketing',s:'Qué tanto responde la demanda a tu publicidad.',f:'Presupuesto = margen de contribución × elasticidad (0.1–0.3).'},
+ {t:'Margen de contribución',c:'Finanzas',s:'Lo que queda de cada venta tras pagar costos variables.',f:'Precio − costo variable unitario; base de la regla de publicidad.'},
+ {t:'Ventaja competitiva',c:'Estrategia',s:'La razón por la que te eligen a ti.',f:'Costo, tecnología, marca, capacidad o logística sostenibles en el tiempo.'},
+ {t:'Producción propia',c:'Operaciones',s:'Fabricar en tus fábricas.',f:'Genera aprendizaje; requiere Capex; costos según ubicación y utilización.'},
+ {t:'Fabricación contratada',c:'Operaciones',s:'Un tercero fabrica por ti.',f:'Sin aprendizaje; descuentos por volumen; máximo depende del uso histórico.'},
+ {t:'Capacidad empleada',c:'Operaciones',s:'Qué tan llenas están tus fábricas.',f:'~80% óptimo; baja → costos fijos desperdiciados; muy alta → quiebres de stock.'},
+ {t:'Curva de aprendizaje',c:'Operaciones',s:'Cuanto más produces, más barato y mejor te sale.',f:'Reduce costo unitario y % defectuoso con el volumen acumulado.'},
+ {t:'Economías de escala',c:'Operaciones',s:'Producir más abarata cada unidad.',f:'Costos fijos repartidos entre más unidades.'},
+ {t:'Costos variables',c:'Finanzas',s:'Suben si produces más.',f:'Dependen del volumen; afectados por ubicación y aprendizaje.'},
+ {t:'Costos fijos',c:'Finanzas',s:'Los pagas aunque no produzcas.',f:'Plantas, administración básica y mantenimiento.'},
+ {t:'Costos de características',c:'Marketing',s:'El extra por cada función adicional del producto.',f:'Nº características × costo por característica; exige competencia tecnológica.'},
+ {t:'Inventario',c:'Operaciones',s:'Productos guardados sin vender.',f:'Capital inmovilizado; costo de financiamiento del capital de trabajo.'},
+ {t:'Capex / inversión en plantas',c:'Operaciones',s:'Construir fábricas nuevas.',f:'Tarda 2 períodos en operar; se paga el período siguiente; aparece en el balance del área.'},
+ {t:'Producto defectuoso',c:'Operaciones',s:'Unidades con fallas.',f:'Depende de la madurez tecnológica; incluido en el costo unitario.'},
+ {t:'Logística',c:'Logística',s:'Mover productos de un lugar a otro.',f:'Transporte + aranceles; sin costo en entregas locales.'},
+ {t:'Aranceles',c:'Logística',s:'Impuestos por importar.',f:'Componente del costo total entregado.'},
+ {t:'Costo total entregado',c:'Logística',s:'Cuánto cuesta que el producto llegue al cliente.',f:'Fabricación + transporte + aranceles; base de la decisión de origen.'},
+ {t:'Precio de transferencia',c:'Logística',s:'El precio interno entre áreas de tu propia empresa.',f:'Multiplicador 1.0–2.0; distorsiona P&L locales; efecto global solo vía impuestos (se elimina en consolidación).'},
+ {t:'I+D propia',c:'I+D',s:'Desarrollar tecnología con tu equipo.',f:'Retraso de 1 período; gasto inmediato en P&G; construye competencia.'},
+ {t:'Licencia',c:'I+D',s:'Comprar tecnología ya hecha.',f:'Disponible de inmediato; pago único; no abarata compras futuras ni construye capacidad.'},
+ {t:'Marketing de lanzamiento',c:'Marketing',s:'Publicidad fuerte al lanzar algo nuevo.',f:'Crea imagen con efecto de largo plazo; el costo se registra en el período.'},
+ {t:'EBITDA',c:'Finanzas',s:'Ganancia antes del desgaste de máquinas.',f:'Beneficio operativo antes de depreciación; analizar junto a EBIT para detectar sobreinversión.'},
+ {t:'Depreciación',c:'Finanzas',s:'El desgaste contable de tus activos.',f:'Método de saldos decrecientes; no es salida de caja.'},
+ {t:'EBIT',c:'Finanzas',s:'Tu ganancia operativa real.',f:'EBITDA − depreciación; alto EBIT/capital empleado suele ganar la simulación.'},
+ {t:'Gastos financieros netos',c:'Finanzas',s:'Intereses pagados menos ingresos financieros.',f:'Dependen del endeudamiento y de la gestión de tesorería entre áreas.'},
+ {t:'Beneficio neto',c:'Finanzas',s:'La ganancia final tras intereses e impuestos.',f:'EBIT − intereses − impuestos; no considera el costo del capital propio.'},
+ {t:'Impuesto sobre la renta',c:'Finanzas',s:'Lo que pagas al gobierno por ganar.',f:'Tasas por área distintas; conviene mostrar beneficios donde la tasa es menor; pérdidas tributarias acumuladas compensan.'},
+ {t:'Balance general',c:'Finanzas',s:'La foto de lo que tienes y lo que debes.',f:'Activos = Pasivos + Patrimonio.'},
+ {t:'Efectivo',c:'Finanzas',s:'El dinero disponible.',f:'Mínimo obligatorio; el excedente rinde por debajo del costo de capital.'},
+ {t:'Ganancias acumuladas',c:'Finanzas',s:'Beneficios retenidos de rondas anteriores.',f:'Requisito para dividendos y recompra de acciones.'},
+ {t:'Préstamo a largo plazo',c:'Finanzas',s:'Deuda planificada y más barata.',f:'Gestionada por tesorería de EE.UU.; fondos excedentes de otras áreas pagan préstamos locales.'},
+ {t:'Préstamo a corto plazo',c:'Finanzas',s:'El préstamo automático de emergencia.',f:'Siempre más caro, con gastos urgentes; debe evitarse.'},
+ {t:'Apalancamiento',c:'Finanzas',s:'Usar deuda para multiplicar el retorno.',f:'Aumenta retorno y riesgo; gestionar D/E; emisión/recompra como herramienta de estructura de capital.'},
+ {t:'Flujo de efectivo operativo',c:'Finanzas',s:'El dinero que genera la operación.',f:'EBITDA − gastos financieros − impuestos ± cambios en capital de trabajo.'},
+ {t:'Emisión de acciones',c:'Finanzas',s:'Vender acciones nuevas para captar capital.',f:'Una emisión considerable reduce el precio por acción.'},
+ {t:'Recompra de acciones',c:'Finanzas',s:'Comprar tus propias acciones.',f:'Requiere ganancias acumuladas; una recompra importante sube el valor por acción.'},
+ {t:'ROCE',c:'Finanzas',s:'Cuánto generas por cada dólar invertido en la empresa.',f:'EBIT / capital empleado; indicador de calidad estratégica.'},
+ {t:'ROE',c:'Finanzas',s:'El retorno para los dueños.',f:'Beneficio neto / patrimonio.'},
+ {t:'KPI',c:'Aprendizaje',s:'Un indicador clave de desempeño.',f:'Métrica financiera, operativa o estratégica de seguimiento.'},
+ {t:'Pensamiento crítico',c:'Aprendizaje',s:'Cuestionar antes de aceptar.',f:'Evidencia, supuestos, sesgos y alternativas antes de decidir.'},
+ {t:'Pensamiento analítico',c:'Aprendizaje',s:'Descomponer el problema en causas y efectos.',f:'Relaciones causa-efecto entre áreas y métricas.'},
+ {t:'Pensamiento estratégico',c:'Aprendizaje',s:'Elegir un camino de largo plazo y aceptar renuncias.',f:'Coherencia interfuncional orientada al valor sostenible.'}
+];
+function renderGlosario(){
+  const cats = ['Todas', ...new Set(glos.map(g=>g.c))];
+  const sel = $('#gCat').value || 'Todas';
+  $('#gCat').innerHTML = cats.map(c=>'<option '+(c===sel?'selected':'')+'>'+c+'</option>').join('');
+  const q = ($('#gBuscar').value||'').toLowerCase();
+  const lista = glos.filter(g => (sel==='Todas'||g.c===sel) && (g.t.toLowerCase().includes(q)||g.s.toLowerCase().includes(q)||g.f.toLowerCase().includes(q)));
+  $('#glosarioGrid').innerHTML = lista.length ? lista.map(g=>{
+    const prim = modo==='exp'?g.s:g.f, sec = modo==='exp'?g.f:g.s;
+    return '<div class="tarjeta" style="margin:0"><span class="badge">'+g.c+'</span><h3>'+g.t+'</h3><p>'+prim+'</p>'+
+      '<details><summary>'+(modo==='exp'?'Ver versión técnica 🔵':'Ver versión simple 🟢')+'</summary><p>'+sec+'</p></details></div>';
+  }).join('') : '<div class="tarjeta">No se encontraron términos. Prueba con otra palabra.</div>';
+}
+
+/* ================= QUIZ ================= */
+const quiz = [
+ {q:'¿Cuál es el criterio principal para ganar en CESIM Global Challenge?', o:['El beneficio neto de la última ronda','El retorno total acumulado del accionista (TSR)','Las ventas totales','La cuota de mercado'], c:1, e:'El TSR combina ganancia de capital y dividendos; el precio de la acción refleja el potencial futuro.'},
+ {q:'¿Qué utilización de capacidad suele ser eficiente desde la óptica de costos variables?', o:['~40%','~60%','~80%','~100% siempre'], c:2, e:'Muy baja desperdicia costos fijos; el texto señala ~80% como referencia.'},
+ {q:'Regla de oro de publicidad: invertir entre…', o:['1–5% del margen','10–30% del margen de contribución','50–70% del margen','100% del beneficio'], c:1, e:'Presupuesto = margen de contribución × elasticidad (0.1 a 0.3).'},
+ {q:'¿Dónde conviene iniciar la producción de una tecnología NUEVA?', o:['Asia, porque es más barata','Europa','EE.UU.','Donde haya menos impuestos'], c:2, e:'En Asia la competencia inicial es más baja y la producción inicial resulta más cara; las maduras sí convienen en Asia.'},
+ {q:'Si tu planificación financiera no alcanza, el sistema…', o:['Te avisa y espera','Toma préstamos a corto plazo automáticos y más caros','Vende una fábrica','Sube los precios'], c:1, e:'Incluyen “gastos urgentes” y siempre son más caros: deben evitarse.'},
+ {q:'El precio de transferencia afecta el resultado global únicamente a través de…', o:['La demanda','Los impuestos','La capacidad','El aprendizaje'], c:1, e:'Se elimina en consolidación; su efecto real es fiscal.'},
+ {q:'El DCF proyecta flujos futuros basándose en…', o:['Solo la última ronda','Promedios históricos ponderados de varias rondas','El promedio del mercado','Una encuesta a clientes'], c:1, e:'Por eso gana quien se desempeña bien durante todo el juego, no solo en la última ronda.'},
+ {q:'¿Qué empresa recibe mejor valoración por riesgo específico?', o:['La de EBITDA volátil','La de beneficios estables en el tiempo','La que nunca invierte','La que solo vende en un mercado'], c:1, e:'Flujos estables → menor WACC → mayor valor presente.'},
+ {q:'EBITDA menos depreciación es igual a…', o:['Beneficio neto','EBIT','FCFF','ROCE'], c:1, e:'EBIT = beneficio operativo; indica eficiencia operativa.'},
+ {q:'Para recomprar acciones necesitas…', o:['Efectivo y ya','Ganancias acumuladas suficientes','Un préstamo a corto plazo','Aprobación de competidores'], c:1, e:'La recompra solo es posible si hay suficientes fondos en ganancias acumuladas.'},
+ {q:'En Europa…', o:['Puedes construir fábricas','No hay producción propia: se importa desde EE.UU. o Asia','Los aranceles no existen','Se produce la tecnología nueva'], c:1, e:'Europa solo vende; compara costo total entregado desde EE.UU. o Asia.'},
+ {q:'La I+D propia produce resultados con un retraso de…', o:['Cero períodos','Un período','Tres períodos','Cinco períodos'], c:1, e:'La licencia, en cambio, está disponible inmediatamente.'}
+];
+let qIdx=0, qScore=0, qLock=false;
+function renderQuiz(){
+  if(qIdx>=quiz.length){
+    const pct = Math.round(qScore/quiz.length*100);
+    let msg = pct>=80?'🏅 ¡Nivel directivo! Dominas el ecosistema CESIM.':pct>=60?'💪 Bien. Refuerza los módulos fallados y vuelve al reto.':pct>=40?'📚 Vas en camino: repasa la ruta de aprendizaje.':'🌱 Todo gran director empezó aquí: recorre los módulos con calma.';
+    $('#quizCaja').innerHTML = '<h3>Resultado: '+qScore+' / '+quiz.length+' ('+pct+'%)</h3><p>'+msg+'</p><div class="critico">🧠 Reflexiona: ¿qué pregunta fallaste y qué concepto debes reforzar?</div><button class="btn" onclick="reiniciarQuiz()">🔄 Reintentar</button>';
+    return;
+  }
+  qLock=false;
+  const item = quiz[qIdx];
+  $('#quizCaja').innerHTML = '<p class="etiq">Pregunta '+(qIdx+1)+' de '+quiz.length+' · Puntaje: '+qScore+'</p><h3>'+item.q+'</h3>'+
+    item.o.map((op,i)=>'<button class="opcion" onclick="responder('+i+')">'+op+'</button>').join('')+
+    '<div id="qFeedback"></div>';
+}
+function responder(i){
+  if(qLock) return; qLock=true;
+  const item = quiz[qIdx];
+  const ops = document.querySelectorAll('.opcion');
+  ops.forEach((b,j)=>{ if(j===item.c) b.classList.add('correcta'); if(j===i&&i!==item.c) b.classList.add('incorrecta'); b.disabled=true; });
+  if(i===item.c) qScore++;
+  $('#qFeedback').innerHTML = '<div class="'+(i===item.c?'exito':'aviso')+'">'+(i===item.c?'✅ ¡Correcto! ':'⚠️ No exactamente. ')+item.e+'</div><button class="btn" onclick="qIdx++; renderQuiz();">Siguiente →</button>';
+}
+function reiniciarQuiz(){ qIdx=0; qScore=0; renderQuiz(); }
+
+/* ================= CHECKLIST ================= */
+const checks = [
+ 'Revisamos resultados y mercado de la ronda anterior',
+ 'Estimamos demanda por tecnología y mercado',
+ 'Capacidad cubre la demanda estimada (~80% utilización)',
+ 'Cada tecnología se produce en la ubicación correcta',
+ 'Precio cubre costos y es competitivo',
+ 'Publicidad dentro del 10–30% del margen de contribución',
+ 'Plan de I+D consistente (sin reacciones de pánico)',
+ 'Costo total entregado a Europa optimizado (producción+transporte+aranceles)',
+ 'Precio de transferencia coherente con la estrategia fiscal',
+ 'Flujo de caja proyectado; préstamo largo planificado si se requiere',
+ 'Sin exceso de efectivo en un área y deuda en otra',
+ 'Dividendos/recompras sostenibles (ganancias acumuladas)',
+ 'Decisiones coherentes con la estrategia declarada a largo plazo',
+ 'Consideramos posibles movimientos de competidores',
+ 'Registramos hipótesis y riesgos en la bitácora'
+];
+function renderCheck(){
+  const done = leer('csl_check', []);
+  $('#listaCheck').innerHTML = checks.map((c,i)=>'<div class="check-item"><input type="checkbox" '+(done.includes(i)?'checked':'')+' onchange="toggleCheck('+i+')"><span>'+c+'</span></div>').join('');
+  const pct = Math.round(done.length/checks.length*100);
+  $('#barraCheck').style.width = pct+'%';
+  $('#txtCheck').textContent = done.length===checks.length ? '✅ Listos para enviar decisiones con criterio.' : 'Completado: '+pct+'% · '+done.length+'/'+checks.length+' verificaciones.';
+}
+function toggleCheck(i){
+  let done = leer('csl_check', []);
+  done = done.includes(i)?done.filter(x=>x!==i):done.concat(i);
+  guardar('csl_check', done); renderCheck();
+}
+
+/* ================= BITÁCORA ================= */
+function guardarBitacora(){
+  const e = {r:$('#bRonda').value||'—', p:$('#bPrioridad').value||'—', b:$('#bBien').value, m:$('#bMal').value, a:$('#bAprende').value, f:new Date().toLocaleDateString('es')};
+  const lista = leer('csl_bit', []); lista.unshift(e); guardar('csl_bit', lista);
+  ['bRonda','bPrioridad','bBien','bMal','bAprende'].forEach(id=>$('#'+id).value='');
+  renderBitacora();
+}
+function renderBitacora(){
+  const lista = leer('csl_bit', []);
+  $('#listaBitacora').innerHTML = lista.length ? lista.map(e=>'<div class="tarjeta"><h3>📅 '+e.r+' <span class="badge">'+e.f+'</span></h3><p><strong>✔ Funcionó:</strong> '+e.b+'</p><p><strong>✖ Falló:</strong> '+e.m+'</p><p><strong> Aprendizaje:</strong> '+e.a+'</p><p><strong>🎯 Prioridad siguiente:</strong> '+e.p+'</p></div>').join('') : '<div class="tarjeta">Aún no hay reflexiones guardadas.</div>';
+}
+function exportarBitacora(){
+  const lista = leer('csl_bit', []);
+  if(!lista.length){ alert('No hay entradas para exportar.'); return; }
+  const txt = lista.map(e=>'RONDA: '+e.r+' ('+e.f+')\nFuncionó: '+e.b+'\nFalló: '+e.m+'\nAprendizaje: '+e.a+'\nPrioridad: '+e.p+'\n-----------------------------\n').join('');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain'}));
+  a.download = 'bitacora-cesim.txt'; a.click();
+}
+function borrarBitacora(){ if(confirm('¿Borrar todas las reflexiones guardadas?')){ guardar('csl_bit', []); renderBitacora(); } }
+
+/* ================= INICIO ================= */
+setMode(modo);
+renderInter(); calcularSim(); renderQuiz(); renderCheck(); renderBitacora();
+</script>
+</body>
+</html>
